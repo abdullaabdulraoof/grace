@@ -1,0 +1,307 @@
+<div class="space-y-6 md:space-y-8 pb-6">
+
+    <!-- Header -->
+    <div>
+        <h1
+            class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+            My Rides
+        </h1>
+        <p class="text-slate-500 mt-2 text-sm md:text-base">View your pending requests and complete ride history</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="border-b-2 border-slate-200 overflow-x-auto">
+        <nav class="flex gap-8 min-w-max px-1">
+            <button (click)="switchTab('pending')" [class.border-orange-500]="activeTab === 'pending'"
+                [class.text-orange-600]="activeTab === 'pending'" [class.border-transparent]="activeTab !== 'pending'"
+                [class.text-slate-500]="activeTab !== 'pending'"
+                class="pb-4 px-2 border-b-4 font-bold text-base md:text-lg transition-all cursor-pointer hover:text-orange-600 whitespace-nowrap">
+                Pending Requests
+                <span *ngIf="pendingRequests.length > 0"
+                    class="ml-2 px-3 py-1 text-xs bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full shadow">
+                    {{ pendingRequests.length }}
+                </span>
+            </button>
+            <button (click)="switchTab('history')" [class.border-orange-500]="activeTab === 'history'"
+                [class.text-orange-600]="activeTab === 'history'" [class.border-transparent]="activeTab !== 'history'"
+                [class.text-slate-500]="activeTab !== 'history'"
+                class="pb-4 px-2 border-b-4 font-bold text-base md:text-lg transition-all cursor-pointer hover:text-orange-600 whitespace-nowrap">
+                Ride History
+            </button>
+        </nav>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex flex-col items-center justify-center py-20">
+        <div class="w-16 h-16 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p class="text-slate-500 font-medium">Loading your rides...</p>
+    </div>
+
+    <!-- Pending Requests Tab -->
+    <div *ngIf="!loading && activeTab === 'pending'">
+        <!-- Empty State -->
+        <div *ngIf="pendingRequests.length === 0"
+            class="bg-white rounded-3xl p-12 md:p-16 text-center shadow border border-slate-200 hover-lift">
+            <div
+                class="w-24 h-24 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                <lucide-icon [img]="Clock" class="w-12 h-12 text-slate-400"></lucide-icon>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-2">No Pending Requests</h3>
+            <p class="text-slate-500 max-w-md mx-auto">Your booking requests will appear here until they are completed
+                or cancelled.</p>
+        </div>
+
+        <!-- Pending Requests List -->
+        <div *ngIf="pendingRequests.length > 0" class="space-y-4 md:space-y-6">
+            <div *ngFor="let booking of pendingRequests; let i = index"
+                class="bg-white rounded-2xl md:rounded-3xl shadow border border-slate-200 p-6 md:p-8 hover-lift card-glow transition-all">
+
+                <div class="flex items-start justify-between mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center flex-shrink-0 shadow transition-transform group-hover:scale-105"
+                            [ngClass]="booking.status === 'Started' ? 'bg-gradient-to-br from-blue-500 to-blue-600' : 'bg-gradient-to-br from-yellow-500 to-orange-500'">
+                            <lucide-icon [img]="booking.status === 'Started' ? Car : Clock"
+                                class="w-7 h-7 md:w-8 md:h-8 text-white"></lucide-icon>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg md:text-xl text-slate-800">
+                                {{ booking.status === 'Started' ? 'Ride in Progress' : (booking.driver ? 'Driver
+                                Assigned' : 'Awaiting Driver') }}
+                            </h3>
+                            <p class="text-sm text-slate-500 mt-1">
+                                {{ booking.status === 'Started' ? 'Your driver is on the way' : (booking.driver ?
+                                booking.driver.name + ' will contact you soon' : 'We are finding the best driver for
+                                you') }}
+                            </p>
+                        </div>
+                    </div>
+                    <span
+                        [class]="'px-4 py-2 text-sm font-bold rounded-full border-2 shadow-sm ' + getStatusColor(booking.status)">
+                        {{ booking.status }}
+                    </span>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 md:gap-6">
+                    <div class="flex items-start gap-3 p-4 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl">
+                        <lucide-icon [img]="MapPin" class="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0"></lucide-icon>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Pickup</p>
+                            <p class="text-base font-semibold text-slate-800 mt-1">{{ booking.pickupLocation }}</p>
+                            <a *ngIf="booking.pickupLink" [href]="booking.pickupLink" target="_blank"
+                                class="inline-flex items-center gap-1 text-xs text-orange-600 hover:text-orange-700 font-medium mt-1 transition-colors">
+                                <lucide-icon [img]="MapPin" class="w-3 h-3"></lucide-icon>
+                                View Map
+                            </a>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl">
+                        <lucide-icon [img]="MapPin" class="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0"></lucide-icon>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Destination</p>
+                            <p class="text-base font-semibold text-slate-800 mt-1">{{ booking.destinationLocation }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl">
+                        <lucide-icon [img]="Clock" class="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0"></lucide-icon>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Date & Time</p>
+                            <p class="text-base font-semibold text-slate-800 mt-1">{{ booking.date | date:'dd MMM yyyy'
+                                }} • {{ formatTime(booking.time) }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl">
+                        <lucide-icon [img]="Car" class="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0"></lucide-icon>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Vehicle</p>
+                            <p class="text-base font-semibold text-slate-800 mt-1">{{ booking.vehicleType || 'Sedan' }}
+                            </p>
+                        </div>
+                    </div>
+                    <div *ngIf="booking.driver"
+                        class="md:col-span-2 flex items-start gap-3 p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl border-2 border-orange-200">
+                        <lucide-icon [img]="User" class="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0"></lucide-icon>
+                        <div class="flex-1">
+                            <p class="text-xs text-orange-700 font-medium uppercase tracking-wider">Driver</p>
+                            <p class="text-base font-bold text-orange-900 mt-1">{{ booking.driver.name }} - {{
+                                booking.driver.contact }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="booking.status === 'Pending'"
+                    class="flex justify-end gap-3 mt-6 pt-6 border-t-2 border-slate-100">
+                    <button (click)="editBooking(booking)"
+                        class="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-slate-700 hover:text-orange-600 bg-slate-100 hover:bg-orange-50 rounded-xl transition-all">
+                        <lucide-icon [img]="Pencil" class="w-4 h-4"></lucide-icon>
+                        Edit
+                    </button>
+                    <button (click)="cancelBooking(booking)"
+                        class="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 rounded-xl transition-all">
+                        <lucide-icon [img]="Trash2" class="w-4 h-4"></lucide-icon>
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ride History Tab -->
+    <div *ngIf="!loading && activeTab === 'history'">
+        <!-- Empty State -->
+        <div *ngIf="rideHistory.length === 0"
+            class="bg-white rounded-3xl p-12 md:p-16 text-center shadow border border-slate-200 hover-lift">
+            <div
+                class="w-24 h-24 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                <lucide-icon [img]="Car" class="w-12 h-12 text-slate-400"></lucide-icon>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-2">No Ride History</h3>
+            <p class="text-slate-500 max-w-md mx-auto">Your completed and canceled rides will appear here.</p>
+        </div>
+
+        <!-- Ride History List -->
+        <div *ngIf="rideHistory.length > 0" class="space-y-4 md:space-y-6">
+            <div *ngFor="let booking of rideHistory; let i = index"
+                class="bg-white rounded-2xl md:rounded-3xl shadow border border-slate-200 overflow-hidden hover-lift card-glow transition-all">
+
+                <!-- Main Info (Clickable) -->
+                <div class="p-6 md:p-8 cursor-pointer hover:bg-slate-50 transition-all"
+                    (click)="toggleExpand(booking._id)">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <!-- Route Info -->
+                        <div class="flex items-start gap-4 flex-1">
+                            <div
+                                class="w-14 h-14 md:w-16 md:h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow transition-transform group-hover:scale-105">
+                                <lucide-icon [img]="MapPin" class="w-7 h-7 md:w-8 md:h-8 text-white"></lucide-icon>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-bold text-lg md:text-xl text-slate-800">{{ booking.pickupLocation ||
+                                    'Pickup Location' }}</p>
+                                <a *ngIf="booking.pickupLink" [href]="booking.pickupLink" target="_blank"
+                                    (click)="$event.stopPropagation()"
+                                    class="inline-flex items-center gap-1 text-xs text-orange-600 hover:text-orange-700 font-medium mt-0.5 transition-colors">
+                                    <lucide-icon [img]="MapPin" class="w-3 h-3"></lucide-icon>
+                                    View Map
+                                </a>
+                                <div class="flex items-center gap-2 text-slate-600 mt-1">
+                                    <span class="text-orange-500 font-bold">→</span>
+                                    <span class="font-medium">{{ booking.destinationLocation || 'Destination' }}</span>
+                                </div>
+                                <p class="text-sm text-slate-400 mt-2 flex items-center gap-2">
+                                    <lucide-icon [img]="Clock" class="w-4 h-4"></lucide-icon>
+                                    {{ booking.date | date:'dd MMM yyyy' }} at {{ formatTime(booking.time) }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Status & Expand -->
+                        <div class="flex items-center gap-4">
+                            <span
+                                [class]="'px-4 py-2 text-sm font-bold rounded-full border-2 shadow-sm ' + getStatusColor(booking.status)">
+                                {{ booking.status }}
+                            </span>
+                            <lucide-icon [img]="expandedBooking === booking._id ? ChevronUp : ChevronDown"
+                                class="w-6 h-6 text-slate-400 transition-transform"></lucide-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expanded Details -->
+                <div *ngIf="expandedBooking === booking._id"
+                    class="border-t-2 border-slate-100 bg-slate-50 p-6 md:p-8 space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Driver Info -->
+                        <div class="bg-white rounded-2xl p-6 border-2 border-slate-200 shadow shadow-slate-100">
+                            <p class="text-xs text-slate-500 uppercase tracking-wider font-bold mb-3">Driver</p>
+                            <p class="font-bold text-lg text-slate-800">{{ booking.driver?.name || 'Not Assigned' }}</p>
+                            <p class="text-base text-slate-600 mb-4">{{ booking.driver?.contact || '-' }}</p>
+                            <button *ngIf="booking.driver?._id"
+                                (click)="viewDriverProfile(booking.driver._id); $event.stopPropagation()"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl hover:from-orange-600 hover:to-red-700 transition-all text-sm font-semibold shadow">
+                                <lucide-icon [img]="User" class="w-4 h-4"></lucide-icon>
+                                View Profile
+                            </button>
+                        </div>
+
+                        <!-- Trip Details -->
+                        <div class="bg-white rounded-2xl p-6 border-2 border-slate-200 shadow shadow-slate-100">
+                            <p class="text-xs text-slate-500 uppercase tracking-wider font-bold mb-4">Trip Details</p>
+                            <div class="space-y-3">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-600">Trip Type:</span>
+                                    <span class="font-bold text-slate-800 capitalize">{{ booking.tripType || 'Local'
+                                        }}</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-600">Vehicle Type:</span>
+                                    <span class="font-bold text-slate-800">{{ booking.vehicleType || 'Sedan' }}</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-600">Starting KM:</span>
+                                    <span class="font-bold text-slate-800">{{ booking.startingKm || '-' }}</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-600">Ending KM:</span>
+                                    <span class="font-bold text-slate-800">{{ booking.endingKm || '-' }}</span>
+                                </div>
+
+                                <!-- Payment Section for Completed Rides -->
+                                <div class="mt-4 pt-4 border-t-2 border-slate-100"
+                                    *ngIf="booking.status === 'Completed'">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="font-bold text-slate-700">Total Amount</span>
+                                        <span class="font-bold text-2xl text-slate-900" *ngIf="booking.amount">₹{{
+                                            booking.amount }}</span>
+                                        <span
+                                            class="text-sm text-orange-600 font-semibold bg-orange-50 px-3 py-1 rounded-full"
+                                            *ngIf="!booking.amount">
+                                            Waiting for bill...
+                                        </span>
+                                    </div>
+
+
+
+                                    <div *ngIf="booking.paymentStatus === 'Paid'"
+                                        class="w-full py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold text-center border-2 border-green-400 flex items-center justify-center gap-2 shadow">
+                                        <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center">
+                                            <span class="text-green-600 text-sm font-bold">✓</span>
+                                        </div>
+                                        Paid Successfully
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feedback Button (for completed rides) -->
+                <div *ngIf="booking.status === 'Completed'" class="pt-2">
+                    <button *ngIf="!booking.hasReview" (click)="openReviewModal(booking); $event.stopPropagation()"
+                        class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl hover:from-yellow-500 hover:to-orange-600 transition-all text-base font-bold shadow shadow-orange-200">
+                        <lucide-icon [img]="Star" class="w-5 h-5"></lucide-icon>
+                        Rate this ride
+                    </button>
+                    <div *ngIf="booking.hasReview"
+                        class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-50 to-emerald-50 text-green-700 rounded-xl border-2 border-green-200 text-base font-bold shadow-sm">
+                        <lucide-icon [img]="Star" class="w-5 h-5 fill-current"></lucide-icon>
+                        Thanks for your feedback!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Driver Profile Modal -->
+<app-view-driver-profile *ngIf="showDriverProfile && selectedDriverId" [driverId]="selectedDriverId"
+    (closeModal)="closeDriverProfile()">
+</app-view-driver-profile>
+
+<!-- Review Modal -->
+<app-review-modal *ngIf="showReviewModal && selectedBookingForReview" [booking]="selectedBookingForReview"
+    (closeEvent)="closeReviewModal()" (reviewSubmitted)="onReviewSubmitted($event)">
+</app-review-modal>
+
+<!-- Edit Booking Modal -->
+<app-add-customer *ngIf="showEditModal" [customerData]="editBookingData" [isBookingMode]="true"
+    (close)="closeEditModal()" (save)="handleEditSubmit($event)">
+</app-add-customer>

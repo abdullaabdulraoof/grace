@@ -1,0 +1,126 @@
+<div class="space-y-5">
+
+  <!-- Header -->
+  <div class="text-center">
+    <h2 class="text-3xl font-bold text-gray-800">Driver Profile</h2>
+    <p class="text-gray-500 mt-1">Manage your personal information</p>
+  </div>
+
+  <!-- Profile Form -->
+  <div class="glass rounded-3xl p-6 md:p-8" [formGroup]="profileForm">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Name -->
+      <div class="group">
+        <label class="block text-gray-700 font-medium mb-2 text-sm">Name</label>
+        <input type="text" formControlName="name"
+          class="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all placeholder-gray-400">
+      </div>
+
+      <!-- Contact Number -->
+      <div class="group">
+        <label class="block text-gray-700 font-medium mb-2 text-sm">Contact Number</label>
+        <input type="text" formControlName="contact"
+          class="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all placeholder-gray-400">
+      </div>
+
+      <!-- Email -->
+      <div class="group">
+        <label class="block text-gray-700 font-medium mb-2 text-sm">Email</label>
+        <input type="email" formControlName="email"
+          class="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all placeholder-gray-400">
+      </div>
+
+      <!-- Aadhar Number -->
+      <div class="group">
+        <label class="block text-gray-700 font-medium mb-2 text-sm">Aadhar Number</label>
+        <input type="text" formControlName="aadharNumber"
+          class="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all placeholder-gray-400">
+      </div>
+
+      <!-- License Number -->
+      <div class="group">
+        <label class="block text-gray-700 font-medium mb-2 text-sm">License Number</label>
+        <input type="text" formControlName="licenseNumber"
+          class="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all placeholder-gray-400">
+      </div>
+
+      <!-- Status -->
+      <div class="group">
+        <label class="block text-gray-700 font-medium mb-2 text-sm">Status</label>
+        <input type="text" formControlName="status"
+          class="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl cursor-not-allowed">
+      </div>
+
+      <!-- Address (Full Width) -->
+      <div class="group md:col-span-2">
+        <label class="block text-gray-700 font-medium mb-2 text-sm">Address</label>
+        <textarea formControlName="address" rows="3"
+          class="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all placeholder-gray-400"></textarea>
+      </div>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="mt-8 flex flex-wrap gap-3">
+
+      <button *ngIf="!isEditing"
+        class="px-6 py-3 bg-gradient-to-r from-green-600 to-teal-600 text-white font-semibold rounded-xl shadow shadow-green-500/30 transition-all cursor-pointer"
+        (click)="enableEdit()">
+        Edit Profile
+      </button>
+
+      <button *ngIf="isEditing"
+        class="px-6 py-3 bg-gradient-to-r from-green-600 to-teal-600 text-white font-semibold rounded-xl shadow shadow-green-500/30 transition-all cursor-pointer"
+        (click)="openSaveModal()">
+        Save Changes
+      </button>
+
+      <button *ngIf="isEditing"
+        class="px-6 py-3 bg-white/80 hover:bg-red-50 text-red-500 font-semibold rounded-xl shadow-sm transition-all border border-red-100 cursor-pointer"
+        (click)="cancelEdit()">
+        Cancel
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Password Modal -->
+  <div *ngIf="showPasswordModal"
+    class="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50 p-4">
+
+    <div class="glass-card rounded-2xl p-8 w-full max-w-md">
+
+      <form [formGroup]="passwordForm">
+
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Confirm Changes</h3>
+        <p class="text-gray-600 mb-6">Enter your current password to save changes</p>
+
+        <input type="password" formControlName="password" placeholder="Enter current password"
+          class="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500 transition-all placeholder-gray-400">
+
+        <div class="flex gap-3 mt-6">
+
+          <button type="button"
+            class="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-teal-600 text-white font-semibold rounded-xl shadow transition-all cursor-pointer"
+            (click)="confirmUpdate()">
+            Confirm
+          </button>
+
+          <button type="button"
+            class="flex-1 px-6 py-3 bg-white/80 hover:bg-gray-100 text-gray-700 font-semibold rounded-xl shadow-sm transition-all cursor-pointer"
+            (click)="showPasswordModal = false">
+            Close
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

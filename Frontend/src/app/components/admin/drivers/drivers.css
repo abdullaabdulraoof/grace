@@ -1,0 +1,16 @@
+table {
+  width: 100%;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+  font-weight: 600;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}

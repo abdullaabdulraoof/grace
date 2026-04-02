@@ -1,0 +1,226 @@
+<div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] p-0 sm:p-4"
+  (click)="onClose()">
+
+  <div
+    class="bg-white rounded-none sm:rounded-3xl w-full max-w-2xl h-full sm:h-auto sm:max-h-[96vh] flex flex-col shadow-2xl"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header - Compact -->
+    <div
+      class="bg-gradient-to-r from-orange-500 to-red-600 text-white p-4 sm:p-5 rounded-t-none sm:rounded-t-3xl flex-shrink-0">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white/20 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+              <circle cx="7" cy="17" r="2" />
+              <path d="M9 17h6" />
+              <circle cx="17" cy="17" r="2" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold">Book a Drive</h2>
+            <p class="text-orange-100 text-xs sm:text-sm hidden sm:block">Fill your details to get a driver</p>
+          </div>
+        </div>
+        <button (click)="onClose()"
+          class="w-10 h-10 rounded-lg bg-white/20 hover:bg-white/30 transition-colors cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Form Content - Scrollable on small screens only if needed -->
+    <form [formGroup]="customerForm" (ngSubmit)="submit()" class="flex-1 overflow-y-auto p-4 sm:p-6">
+      <div class="space-y-4 sm:space-y-5">
+
+        <!-- Name & Age Row -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+          <div class="col-span-2">
+            <label class="block text-gray-700 font-medium mb-1.5 text-sm sm:text-base">Name *</label>
+            <input type="text" formControlName="name" placeholder="Your name"
+              class="w-full px-3 py-3 sm:py-2.5 text-sm sm:text-base bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors placeholder-gray-400" />
+            <p *ngIf="customerForm.get('name')?.touched && customerForm.get('name')?.invalid"
+              class="text-red-500 text-xs mt-1">Required</p>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-1.5 text-sm sm:text-base">Age</label>
+            <input type="number" formControlName="age" placeholder="Age" min="1" max="120"
+              class="w-full px-3 py-3 sm:py-2.5 text-sm sm:text-base bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors placeholder-gray-400" />
+          </div>
+        </div>
+
+        <!-- Contact with OTP (skip OTP in booking mode if customer is logged in) -->
+        <div>
+          <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Contact *</label>
+          <div class="flex gap-2">
+            <div class="flex-1 relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-medium">+91</span>
+              <input type="text" formControlName="contact" maxlength="10" placeholder="10-digit number"
+                (input)="onContactChange()" [disabled]="otpVerified || (isBookingMode && customerData?.contact)"
+                class="w-full pl-12 pr-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors placeholder-gray-400 disabled:bg-gray-100" />
+            </div>
+            <button *ngIf="!otpVerified && !(isBookingMode && customerData?.contact)" type="button" (click)="sendOtp()"
+              [disabled]="otpLoading || otpSent"
+              class="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white font-semibold rounded-lg transition-colors whitespace-nowrap">
+              <span *ngIf="!otpLoading && !otpSent">Send OTP</span>
+              <span *ngIf="otpLoading">...</span>
+              <span *ngIf="!otpLoading && otpSent">Sent</span>
+            </button>
+            <div *ngIf="otpVerified || (isBookingMode && customerData?.contact)"
+              class="px-3 py-2 bg-green-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span class="hidden sm:inline">Verified</span>
+            </div>
+          </div>
+
+          <!-- OTP Input (hide in booking mode if customer is logged in) -->
+          <div *ngIf="otpSent && !otpVerified && !(isBookingMode && customerData?.contact)"
+            class="mt-2 bg-orange-50 border border-orange-200 rounded-lg p-2 sm:p-3">
+            <p class="text-xs text-gray-600 mb-2">Enter 6-digit OTP</p>
+            <div class="flex gap-2">
+              <input type="text" [value]="otpInput" (input)="onOtpInput($event)" maxlength="6" placeholder="OTP"
+                class="flex-1 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-center tracking-widest font-mono" />
+              <button type="button" (click)="verifyOtp()" [disabled]="otpLoading || otpInput.length !== 6"
+                class="px-3 py-2 text-xs sm:text-sm bg-green-500 hover:bg-green-600 disabled:bg-gray-300 text-white font-semibold rounded-lg transition-colors">
+                Verify
+              </button>
+            </div>
+            <div class="flex justify-between text-xs mt-1.5">
+              <span class="text-gray-500">Didn't receive?</span>
+              <button type="button" (click)="resendOtp()" [disabled]="resendTimer > 0"
+                class="text-orange-600 hover:text-orange-700 font-medium disabled:text-gray-400">
+                <span *ngIf="resendTimer > 0">{{ resendTimer }}s</span>
+                <span *ngIf="resendTimer === 0">Resend</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <p *ngIf="otpError" class="text-red-500 text-xs mt-1">{{ otpError }}</p>
+          <p *ngIf="otpSuccess && !otpError" class="text-green-600 text-xs mt-1">{{ otpSuccess }}</p>
+        </div>
+
+        <!-- Date & Time (for booking mode) -->
+        <div *ngIf="isBookingMode" class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+          <div>
+            <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Date *</label>
+            <input type="date" formControlName="date" [min]="getMinDate()"
+              class="w-full px-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors" />
+            <p *ngIf="customerForm.get('date')?.touched && !customerForm.get('date')?.value"
+              class="text-red-500 text-xs mt-0.5">Required</p>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Time *</label>
+            <input type="time" formControlName="time"
+              class="w-full px-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors" />
+            <p *ngIf="customerForm.get('time')?.touched && !customerForm.get('time')?.value"
+              class="text-red-500 text-xs mt-0.5">Required</p>
+          </div>
+        </div>
+
+        <!-- Pickup & Destination -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+          <div>
+            <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Pickup *</label>
+            <input type="text" formControlName="pickup" placeholder="Pickup location"
+              class="w-full px-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors placeholder-gray-400" />
+            <p *ngIf="customerForm.get('pickup')?.touched && customerForm.get('pickup')?.invalid"
+              class="text-red-500 text-xs mt-0.5">Required</p>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Destination *</label>
+            <input type="text" formControlName="destination" placeholder="Destination"
+              class="w-full px-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors placeholder-gray-400" />
+            <p *ngIf="customerForm.get('destination')?.touched && customerForm.get('destination')?.invalid"
+              class="text-red-500 text-xs mt-0.5">Required</p>
+          </div>
+        </div>
+
+        <!-- Google Map Link -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="block text-gray-700 font-medium text-xs sm:text-sm">Pickup Google Map Link <span
+                class="text-gray-400">(Optional)</span></label>
+            <button type="button" (click)="openMap()"
+              class="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 px-2 py-1 rounded-md bg-orange-50 hover:bg-orange-100 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              Select from Map
+            </button>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </span>
+            <input type="text" formControlName="pickupLink" placeholder="Paste Google Maps link here"
+              class="w-full pl-10 pr-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors placeholder-gray-400" />
+          </div>
+        </div>
+
+        <app-location-picker *ngIf="showMapModal" (locationSelected)="onLocationSelected($event)" (close)="closeMap()">
+        </app-location-picker>
+
+        <!-- Vehicle Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+          <div>
+            <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Vehicle <span
+                class="text-gray-400">(Optional)</span></label>
+            <input type="text" formControlName="vehicle" placeholder="e.g., Swift Dzire"
+              class="w-full px-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors placeholder-gray-400" />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Type *</label>
+            <select formControlName="vehicleType"
+              class="w-full px-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors cursor-pointer">
+              <option value="Sedan">Sedan</option>
+              <option value="SUV">SUV</option>
+              <option value="Hatchback">Hatchback</option>
+              <option value="Luxury">Luxury</option>
+              <option value="Mini">Mini</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-1 text-xs sm:text-sm">Transmission *</label>
+            <select formControlName="transmission"
+              class="w-full px-3 py-2 sm:py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-colors cursor-pointer">
+              <option value="Manual">Manual</option>
+              <option value="Automatic">Automatic</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Action Buttons - Fixed at bottom -->
+    <div
+      class="flex-shrink-0 flex justify-end gap-3 sm:gap-4 p-4 sm:p-5 border-t border-gray-200 bg-gray-50 rounded-b-none sm:rounded-b-3xl">
+      <button type="button" (click)="onClose()"
+        class="px-6 sm:px-8 py-3 sm:py-2.5 text-sm sm:text-base bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-lg transition-colors cursor-pointer">
+        Cancel
+      </button>
+      <button type="submit" (click)="submit()"
+        [disabled]="(!otpVerified && !(isBookingMode && customerData?.contact)) || customerForm.invalid"
+        class="px-6 sm:px-8 py-3 sm:py-2.5 text-sm sm:text-base bg-gradient-to-r from-orange-500 to-red-600 text-white font-semibold rounded-lg shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+        <span *ngIf="isBookingMode">Confirm Booking</span>
+        <span *ngIf="!isBookingMode">Submit</span>
+      </button>
+    </div>
+  </div>
+</div>

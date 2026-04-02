@@ -1,0 +1,250 @@
+<div class="flex min-h-screen bg-gray-50">
+
+  <!-- ========================================== -->
+  <!-- MOBILE HEADER (Visible only on mobile) -->
+  <!-- ========================================== -->
+  <header
+    class="md:hidden fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2">
+      <div
+        class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center text-white font-bold shadow-md">
+        G
+      </div>
+      <div>
+        <h1 class="text-base font-bold text-gray-900">Grace</h1>
+        <p class="text-[9px] text-gray-400 uppercase tracking-wider font-medium">Driver Panel</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Notifications -->
+      <div class="relative" #notificationContainer>
+        <button (click)="toggleNotificationDropdown()"
+          class="p-2 rounded-lg hover:bg-gray-100 transition-colors relative">
+          <lucide-icon [img]="Bell" class="w-5 h-5 text-gray-500"></lucide-icon>
+          <span *ngIf="unreadCount > 0"
+            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-orange-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+            {{ unreadCount > 99 ? '99+' : unreadCount }}
+          </span>
+        </button>
+
+        <!-- Notification Dropdown -->
+        <div *ngIf="showNotificationDropdown"
+          class="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50 max-h-96 overflow-hidden flex flex-col">
+          <div class="p-3 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+            <h3 class="font-semibold text-gray-900 text-sm">Notifications</h3>
+            <div class="flex gap-3">
+              <button *ngIf="unreadCount > 0" (click)="markAllAsRead()"
+                class="text-xs text-blue-600 hover:text-blue-700 font-medium">
+                Mark all read
+              </button>
+              <button *ngIf="notifications.length > 0" (click)="clearNotifications()"
+                class="text-xs text-orange-600 hover:text-orange-700 font-medium">
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-y-auto flex-1">
+            <div *ngIf="notifications.length === 0" class="p-8 text-center text-gray-400">
+              <lucide-icon [img]="Bell" class="w-12 h-12 mx-auto mb-2 opacity-50"></lucide-icon>
+              <p class="text-sm">No notifications yet</p>
+            </div>
+
+            <div *ngFor="let notification of notifications"
+              class="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+              [class.bg-blue-50]="!notification.isRead" (click)="handleNotificationClick(notification)">
+              <div class="flex items-start gap-2">
+                <span class="text-lg">{{ getNotificationIcon(notification.type) }}</span>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm text-gray-900 font-medium">{{ notification.message }}</p>
+                  <p class="text-xs text-gray-500 mt-1">{{ notification.createdAt | date:'short' }}</p>
+                </div>
+                <button *ngIf="!notification.isRead" (click)="markAsRead(notification._id); $event.stopPropagation()"
+                  class="text-xs text-blue-600 hover:text-blue-700 font-medium px-2 py-1 rounded hover:bg-blue-100 transition-colors"
+                  title="Mark as read">
+                  ✓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- DESKTOP SIDEBAR (Hidden on mobile) -->
+  <!-- ========================================== -->
+  <aside class="hidden md:flex w-64 bg-white border-r border-gray-200 fixed top-0 h-screen z-40 flex-col">
+    <!-- Logo -->
+    <div class="h-16 flex items-center px-6 border-b border-gray-100">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center">
+          <span class="text-white font-bold text-lg">G</span>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-gray-900">Grace</h1>
+          <p class="text-[10px] text-gray-400 uppercase tracking-wider font-medium">Driver Panel</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+      <p class="px-3 mb-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Menu</p>
+
+      <a *ngFor="let item of menuItems" [routerLink]="item.route"
+        routerLinkActive="bg-orange-50 text-orange-600 border-orange-500" [routerLinkActiveOptions]="{exact: false}"
+        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors font-medium text-sm border-l-2 border-transparent">
+        <lucide-icon [img]="item.icon" class="w-[18px] h-[18px]"></lucide-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <!-- User Section -->
+    <div class="p-4 border-t border-gray-100">
+      <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-50">
+        <div class="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center">
+          <span class="text-orange-600 font-semibold text-sm">D</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-gray-900 truncate">Driver User</p>
+          <p class="text-xs text-gray-500 truncate">driver@grace.com</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- MAIN CONTENT AREA (Shared) -->
+  <!-- ========================================== -->
+  <div class="flex-1 flex flex-col min-w-0 md:ml-64 pt-[60px] md:pt-0 pb-[70px] md:pb-0">
+
+    <!-- Desktop Header (Hidden on mobile) -->
+    <header
+      class="hidden md:flex h-16 bg-white border-b border-gray-200 items-center justify-between px-6 sticky top-0 z-30">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-sm text-gray-600 font-medium">{{ currentDate | date:'dd MMM yyyy' }}</span>
+          <span class="text-gray-300">•</span>
+          <span class="text-sm text-gray-600 font-medium">{{ currentTime }}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Notification Dropdown (Desktop) -->
+        <div class="relative" #notificationContainer>
+          <button (click)="toggleNotificationDropdown()"
+            class="p-2 rounded-lg hover:bg-gray-100 transition-colors relative cursor-pointer">
+            <lucide-icon [img]="Bell" class="w-5 h-5 text-gray-500"></lucide-icon>
+            <span *ngIf="unreadCount > 0"
+              class="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-orange-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+              {{ unreadCount > 99 ? '99+' : unreadCount }}
+            </span>
+          </button>
+
+          <!-- Dropdown -->
+          <div *ngIf="showNotificationDropdown"
+            class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50 max-h-96 overflow-hidden flex flex-col">
+            <div class="p-3 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+              <h3 class="font-semibold text-gray-900 text-sm">Notifications</h3>
+              <div class="flex gap-3">
+                <button *ngIf="unreadCount > 0" (click)="markAllAsRead()"
+                  class="text-xs text-blue-600 hover:text-blue-700 font-medium">
+                  Mark all read
+                </button>
+                <button *ngIf="notifications.length > 0" (click)="clearNotifications()"
+                  class="text-xs text-orange-600 hover:text-orange-700 font-medium">
+                  Clear All
+                </button>
+              </div>
+            </div>
+            <div class="overflow-y-auto flex-1">
+              <div *ngIf="notifications.length === 0" class="p-8 text-center text-gray-400">
+                <lucide-icon [img]="Bell" class="w-12 h-12 mx-auto mb-2 opacity-50"></lucide-icon>
+                <p class="text-sm">No notifications yet</p>
+              </div>
+              <div *ngFor="let notification of notifications"
+                class="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+                [class.bg-blue-50]="!notification.isRead" (click)="handleNotificationClick(notification)">
+                <div class="flex items-start gap-2">
+                  <span class="text-lg">{{ getNotificationIcon(notification.type) }}</span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm text-gray-900 font-medium">{{ notification.message }}</p>
+                    <p class="text-xs text-gray-500 mt-1">
+                      {{ notification.createdAt | date:'short' }}
+                    </p>
+                  </div>
+                  <button *ngIf="!notification.isRead" (click)="markAsRead(notification._id); $event.stopPropagation()"
+                    class="text-xs text-blue-600 hover:text-blue-700 font-medium px-2 py-1 rounded hover:bg-blue-100 transition-colors"
+                    title="Mark as read">
+                    ✓
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button (click)="logout()"
+          class="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer">
+          <lucide-icon [img]="LogOut" class="w-4 h-4"></lucide-icon>
+          <span class="text-sm font-medium hidden sm:inline">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-1 p-4 lg:p-6 overflow-y-auto bg-gray-50">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION (Visible only on mobile) -->
+  <!-- ========================================== -->
+  <div
+    class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-200 px-6 py-2 flex justify-between items-center z-50 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+
+    <a routerLink="/driver/driver-dashboard" routerLinkActive="text-orange-600 bg-orange-50"
+      [routerLinkActiveOptions]="{exact: false}"
+      class="flex flex-col items-center gap-1 p-2 rounded-xl text-slate-400 hover:text-orange-500 hover:bg-orange-50/50 transition-all duration-300">
+      <lucide-icon [img]="LayoutDashboard" class="w-6 h-6"></lucide-icon>
+      <span class="text-[10px] font-medium">Dashboard</span>
+    </a>
+
+    <a routerLink="/driver/driver-current-ride" routerLinkActive="text-orange-600 bg-orange-50"
+      [routerLinkActiveOptions]="{exact: false}"
+      class="flex flex-col items-center gap-1 p-2 rounded-xl text-slate-400 hover:text-orange-500 hover:bg-orange-50/50 transition-all duration-300">
+      <lucide-icon [img]="Car" class="w-6 h-6"></lucide-icon>
+      <span class="text-[10px] font-medium">Current Ride</span>
+    </a>
+
+    <a routerLink="/driver/driver-booking" routerLinkActive="text-orange-600 bg-orange-50"
+      [routerLinkActiveOptions]="{exact: false}"
+      class="flex flex-col items-center gap-1 p-2 rounded-xl text-slate-400 hover:text-orange-500 hover:bg-orange-50/50 transition-all duration-300">
+      <lucide-icon [img]="Calendar" class="w-6 h-6"></lucide-icon>
+      <span class="text-[10px] font-medium">Bookings</span>
+    </a>
+
+    <a routerLink="/driver/driver-profile" routerLinkActive="text-orange-600 bg-orange-50"
+      [routerLinkActiveOptions]="{exact: false}"
+      class="flex flex-col items-center gap-1 p-2 rounded-xl text-slate-400 hover:text-orange-500 hover:bg-orange-50/50 transition-all duration-300">
+      <lucide-icon [img]="User" class="w-6 h-6"></lucide-icon>
+      <span class="text-[10px] font-medium">Profile</span>
+    </a>
+
+    <button (click)="logout()"
+      class="flex flex-col items-center gap-1 p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all duration-300">
+      <lucide-icon [img]="LogOut" class="w-6 h-6"></lucide-icon>
+      <span class="text-[10px] font-medium">Logout</span>
+    </button>
+  </div>
+
+</div>

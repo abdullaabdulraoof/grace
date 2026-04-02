@@ -1,0 +1,189 @@
+/* Container */
+.splash-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+    /* Orange Gradient */
+    background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+    /* Tailwind orange-500 to red-500 match */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    overflow: hidden;
+    transition: transform 0.8s cubic-bezier(0.86, 0, 0.07, 1), opacity 0.8s ease-in-out;
+}
+
+/* Exit Animation Class */
+.splash-exit {
+    transform: translateY(-100%);
+    opacity: 0;
+    border-radius: 0 0 50% 50%;
+}
+
+/* Logo Container */
+.logo-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: bounceWithPulse 2s infinite;
+}
+
+/* The "G" Logo */
+.logo-g {
+    font-size: 80px;
+    font-weight: 900;
+    font-family: 'Poppins', sans-serif;
+    /* Modern font */
+    color: white;
+    position: relative;
+    z-index: 10;
+    animation: drawG 1.5s ease-out forwards;
+}
+
+/* Circles/Ripple Effect behind logo */
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    animation: rippleAnim 3s infinite linear;
+}
+
+.ripple:nth-child(1) {
+    width: 100px;
+    height: 100px;
+    animation-delay: 0s;
+}
+
+.ripple:nth-child(2) {
+    width: 140px;
+    height: 140px;
+    animation-delay: 0.5s;
+}
+
+.ripple:nth-child(3) {
+    width: 180px;
+    height: 180px;
+    animation-delay: 1s;
+}
+
+/* Text Tagline */
+.tagline {
+    margin-top: 2rem;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s ease-out 0.5s forwards;
+}
+
+/* Loading Dots */
+.loading-dots {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background-color: white;
+    border-radius: 50%;
+    animation: dotPulse 1.4s infinite ease-in-out both;
+}
+
+.dot:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.dot:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+/* Keyframes */
+
+@keyframes rippleAnim {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes drawG {
+    0% {
+        opacity: 0;
+        transform: scale(0.5) rotate(-30deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dotPulse {
+
+    0%,
+    80%,
+    100% {
+        transform: scale(0);
+    }
+
+    40% {
+        transform: scale(1);
+    }
+}
+
+@keyframes bounceWithPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .logo-container {
+        width: 100px;
+        height: 100px;
+    }
+
+    .logo-g {
+        font-size: 60px;
+    }
+
+    .tagline {
+        font-size: 1rem;
+    }
+}

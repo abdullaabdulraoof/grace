@@ -1,0 +1,93 @@
+<div class="space-y-5">
+    <!-- Header -->
+    <div class="flex items-center gap-4">
+        <button (click)="goBack()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-500">
+            ← Back
+        </button>
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Bookings for {{ selectedDate | date:'fullDate' }}</h1>
+            <p class="text-gray-500 mt-1">{{ bookings.length }} bookings found</p>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="flex justify-center py-12">
+        <div class="w-8 h-8 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && bookings.length === 0"
+        class="text-center py-12 bg-white rounded-3xl border border-gray-100">
+        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span class="text-2xl">📅</span>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900">No Bookings Found</h3>
+        <p class="text-gray-500">There are no bookings scheduled for this date.</p>
+    </div>
+
+    <!-- Booking List -->
+    <div *ngIf="!isLoading && bookings.length > 0"
+        class="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-gray-100 bg-gray-50/50">
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Time</th>
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</th>
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Route</th>
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Driver</th>
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <tr *ngFor="let booking of bookings" class="hover:bg-gray-50/50 transition-colors">
+                        <td class="p-4 text-sm font-medium text-gray-900 whitespace-nowrap">
+                            {{ booking.time }}
+                        </td>
+                        <td class="p-4">
+                            <p class="text-sm font-medium text-gray-900">{{ booking.customerName }}</p>
+                            <p class="text-xs text-gray-500">{{ booking.customerContact }}</p>
+                        </td>
+                        <td class="p-4">
+                            <div class="text-sm text-gray-600 max-w-[200px] truncate"
+                                title="{{ booking.pickupLocation }}">
+                                <span class="text-green-600">●</span> {{ booking.pickupLocation }}
+                            </div>
+                            <div class="text-sm text-gray-600 max-w-[200px] truncate mt-1"
+                                title="{{ booking.destinationLocation }}">
+                                <span class="text-red-600">●</span> {{ booking.destinationLocation }}
+                            </div>
+                        </td>
+                        <td class="p-4">
+                            <div *ngIf="booking.driver">
+                                <p class="text-sm font-medium text-gray-900">{{ booking.driver.name }}</p>
+                                <p class="text-xs text-gray-500">{{ booking.driver.contact }}</p>
+                            </div>
+                            <span *ngIf="!booking.driver" class="text-xs text-gray-400 italic">Unassigned</span>
+                        </td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border"
+                                [ngClass]="getStatusColor(booking.status)">
+                                {{ booking.status }}
+                            </span>
+                        </td>
+                        <td class="p-4 text-right">
+                            <button (click)="openView(booking)"
+                                class="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                                title="View Details">
+                                👁 View
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <app-view-booking-details *ngIf="showViewModal && selectedViewBooking" [booking]="selectedViewBooking"
+        (close)="closeViewModal()">
+    </app-view-booking-details>
+</div>

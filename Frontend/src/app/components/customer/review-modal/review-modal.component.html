@@ -1,0 +1,38 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Rate Your Experience</h3>
+      <button class="close-btn" (click)="close()">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <p class="description">How was your ride with the driver?</p>
+      
+      <div class="stars-container">
+        <span *ngFor="let star of stars; let i = index" 
+              (click)="setRating(i + 1)"
+              (mouseenter)="hoverRating = i + 1"
+              (mouseleave)="hoverRating = 0"
+              class="star"
+              [class.filled]="i < (hoverRating || rating)">
+          ★
+        </span>
+      </div>
+      
+      <div class="rating-text" *ngIf="rating > 0">
+        {{ getRatingText(rating) }}
+      </div>
+
+      <textarea [(ngModel)]="comment" 
+                placeholder="Share more details about your experience..."
+                rows="4"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="close()">Cancel</button>
+      <button class="btn-submit" (click)="submitReview()" [disabled]="rating === 0 || isSubmitting">
+        {{ isSubmitting ? 'Submitting...' : 'Submit Review' }}
+      </button>
+    </div>
+  </div>
+</div>

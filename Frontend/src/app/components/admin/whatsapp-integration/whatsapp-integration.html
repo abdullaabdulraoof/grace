@@ -1,0 +1,199 @@
+<div class="space-y-6 animate-fade-in">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">WhatsApp Integration</h1>
+            <p class="text-gray-500 mt-1">Connect WhatsApp to enable automated ride notifications</p>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border" [ngClass]="{
+                'bg-emerald-50 text-emerald-700 border-emerald-100': status === 'ready',
+                'bg-orange-50 text-orange-700 border-orange-100': status === 'qr',
+                'bg-blue-50 text-blue-700 border-blue-100': status === 'connecting',
+                'bg-red-50 text-red-700 border-red-100': status === 'error' || status === 'disconnected'
+            }">
+            <span class="w-1.5 h-1.5 rounded-full animate-pulse" [ngClass]="{
+                    'bg-emerald-500': status === 'ready',
+                    'bg-orange-500': status === 'qr',
+                    'bg-blue-500': status === 'connecting',
+                    'bg-red-500': status === 'error' || status === 'disconnected'
+                }"></span>
+            {{ status | uppercase }}
+        </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div
+        class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden min-h-[400px] flex flex-col items-center justify-center p-8 text-center">
+
+        <!-- Case: Idle / Start Screen -->
+        <div *ngIf="status === 'idle'" class="space-y-6 max-w-sm animate-fade-in">
+            <div
+                class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto shadow-inner text-gray-400">
+                <lucide-icon [img]="QrCode" class="w-10 h-10"></lucide-icon>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-xl font-bold text-gray-900">WhatsApp Not Connected</h2>
+                <p class="text-gray-500 text-sm">Grace is currently not linked to any WhatsApp account. Generate a QR
+                    code to pair your device.</p>
+                <p *ngIf="errorMessage" class="text-xs text-red-500 bg-red-50 p-2 rounded-lg mt-2">
+                    {{ errorMessage }}
+                </p>
+            </div>
+            <button (click)="startConnection()"
+                class="px-8 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg flex items-center gap-2 mx-auto">
+                <lucide-icon [img]="QrCode" class="w-4 h-4"></lucide-icon>
+                Generate QR Code
+            </button>
+        </div>
+
+        <!-- Case: Loading/Connecting -->
+        <div *ngIf="status === 'connecting'" class="space-y-4 max-w-sm animate-fade-in">
+            <div class="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto animate-spin-slow">
+                <lucide-icon [img]="RefreshCw" class="w-10 h-10 text-blue-500"></lucide-icon>
+            </div>
+            <h2 class="text-xl font-bold text-gray-900">Establishing Connection...</h2>
+            <p class="text-gray-500 text-sm">Waiting for WhatsApp server to initialize. Estimated: <span
+                    class="font-bold text-blue-600">{{ connectionSeconds }}s</span></p>
+            <button (click)="retry()" class="text-xs text-blue-500 hover:text-blue-700 font-medium underline mt-2">
+                Taking too long? Click here to refresh
+            </button>
+        </div>
+
+        <!-- Case: Loading Screen (Remote Data) -->
+        <div *ngIf="status === 'loading'" class="space-y-6 max-w-sm w-full animate-fade-in">
+            <div class="relative w-24 h-24 mx-auto">
+                <div class="absolute inset-0 border-4 border-gray-100 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-blue-500 rounded-full border-t-transparent animate-spin">
+                </div>
+                <div class="absolute inset-0 flex items-center justify-center font-bold text-blue-600">
+                    {{ loadingProgress.percent }}%
+                </div>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-xl font-bold text-gray-900">Syncing Data...</h2>
+                <p class="text-gray-500 text-sm">{{ loadingProgress.message || 'Connecting to WhatsApp Web services' }}
+                </p>
+            </div>
+            <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-full transition-all duration-500" [style.width.%]="loadingProgress.percent">
+                </div>
+            </div>
+        </div>
+
+        <!-- Case: QR Code Ready -->
+        <div *ngIf="status === 'qr'" class="space-y-6 max-w-md animate-fade-in">
+            <div class="space-y-2">
+                <h2 class="text-xl font-black text-gray-900">Scan QR Code</h2>
+                <p class="text-gray-500 text-sm">Open WhatsApp on your phone, go to Linked Devices, and scan this code
+                    to connect Grace Admin.</p>
+            </div>
+
+            <div class="relative group">
+                <!-- QR Image Display -->
+                <div
+                    class="bg-white p-4 rounded-3xl border-4 border-orange-100 shadow-xl inline-block transition-transform hover:scale-105 duration-300">
+                    <img *ngIf="qrCode" [src]="qrCode" alt="WhatsApp QR Code" class="w-64 h-64">
+                    <div *ngIf="!qrCode" class="w-64 h-64 flex items-center justify-center bg-gray-50 rounded-2xl">
+                        <lucide-icon [img]="QrCode" class="w-12 h-12 text-gray-300"></lucide-icon>
+                    </div>
+                </div>
+
+                <!-- Refresh Badge -->
+                <button (click)="retry()"
+                    class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 bg-gray-900 text-white rounded-full text-xs font-bold shadow-lg flex items-center gap-2 hover:bg-black transition-colors">
+                    <lucide-icon [img]="RefreshCw" class="w-3 h-3"></lucide-icon>
+                    Refresh QR
+                </button>
+            </div>
+
+            <div class="bg-orange-50 p-4 rounded-2xl border border-orange-100 flex items-start gap-3 text-left">
+                <lucide-icon [img]="AlertCircle" class="w-5 h-5 text-orange-600 mt-0.5"></lucide-icon>
+                <div class="text-xs text-orange-700 leading-relaxed">
+                    <strong>Warning:</strong> Use an official company number. Avoid using personal numbers to prevent
+                    potential temporary bans from WhatsApp Web automation.
+                </div>
+            </div>
+        </div>
+
+        <!-- Case: Connected Successfully -->
+        <div *ngIf="status === 'ready'" class="space-y-6 max-w-sm animate-fade-in">
+            <div
+                class="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto shadow-inner text-emerald-600">
+                <lucide-icon [img]="CheckCircle2" class="w-12 h-12"></lucide-icon>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-black text-gray-900">Connected to WhatsApp</h2>
+                <p class="text-emerald-600 text-sm font-bold">Session is active and ready to send notifications</p>
+                <p class="text-gray-500 text-xs mt-4">Grace will now automatically send WhatsApp messages to Drivers and
+                    Customers for new bookings and completion updates.</p>
+            </div>
+
+            <div class="pt-4 flex flex-col gap-2">
+                <div
+                    class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 text-left">
+                    <div>
+                        <p class="text-[10px] uppercase font-black text-gray-400">Notifications Status</p>
+                        <p class="text-sm font-bold text-gray-900">Live & Monitoring</p>
+                    </div>
+                    <span class="flex h-2 w-2 relative">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                </div>
+                <button (click)="disconnect()"
+                    class="text-xs text-gray-400 hover:text-red-500 transition-colors py-2 font-medium">
+                    Disconnect Session
+                </button>
+            </div>
+        </div>
+
+        <!-- Case: Error -->
+        <div *ngIf="status === 'error'" class="space-y-6 max-w-sm animate-fade-in">
+            <div class="w-20 h-20 bg-red-50 rounded-3xl flex items-center justify-center mx-auto text-red-500">
+                <lucide-icon [img]="AlertCircle" class="w-10 h-10"></lucide-icon>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-xl font-bold text-gray-900">Connection Failed</h2>
+                <p class="text-gray-500 text-sm">{{ errorMessage || 'Unknown error occurred while connecting to
+                    WhatsApp.' }}</p>
+            </div>
+            <button (click)="retry()"
+                class="px-6 py-2.5 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <!-- Automation Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-start gap-3">
+            <div class="p-2 bg-orange-50 rounded-lg text-orange-600">📝</div>
+            <div>
+                <p class="text-xs font-bold text-gray-900">New Bookings</p>
+                <p class="text-[10px] text-gray-500">Notify Admins of new requests</p>
+            </div>
+        </div>
+        <div class="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-start gap-3">
+            <div class="p-2 bg-blue-50 rounded-lg text-blue-600">🚗</div>
+            <div>
+                <p class="text-xs font-bold text-gray-900">Driver Assignment</p>
+                <p class="text-[10px] text-gray-500">Send trip details to drivers</p>
+            </div>
+        </div>
+        <div class="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-start gap-3">
+            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">✅</div>
+            <div>
+                <p class="text-xs font-bold text-gray-900">Payment Confirm</p>
+                <p class="text-[10px] text-gray-500">Send bill summary to customers</p>
+            </div>
+        </div>
+        <div class="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-start gap-3">
+            <div class="p-2 bg-purple-50 rounded-lg text-purple-600">📊</div>
+            <div>
+                <p class="text-xs font-bold text-gray-900">Daily Summaries</p>
+                <p class="text-[10px] text-gray-500">Consolidated reports to Admin</p>
+            </div>
+        </div>
+    </div>
+</div>

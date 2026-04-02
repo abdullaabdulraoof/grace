@@ -1,0 +1,100 @@
+<!-- Modal Background -->
+<div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" (click)="onClose()">
+  <div class="bg-white rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl" (click)="$event.stopPropagation()">
+    
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+      <h2 class="text-lg font-semibold text-gray-900">Driver Details</h2>
+      <button (click)="onClose()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer">
+        <span class="text-gray-400 text-xl">×</span>
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="p-10 text-center">
+      <div class="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <p class="text-sm text-gray-500 mt-3">Loading...</p>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!loading && driverData" class="p-6">
+      
+      <!-- Profile -->
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mx-auto mb-3">
+          <span class="text-orange-600 font-bold text-2xl">{{ driverData.name?.charAt(0) }}</span>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900">{{ driverData.name }}</h3>
+        <span [ngClass]="{
+          'bg-green-50 text-green-700': driverData.status === 'Active',
+          'bg-gray-100 text-gray-600': driverData.status === 'Inactive'
+        }" class="inline-flex px-2 py-1 text-xs font-medium rounded-md mt-2">
+          {{ driverData.status }}
+        </span>
+      </div>
+
+      <!-- Details -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">Contact</span>
+          <span class="text-sm font-medium text-gray-900">{{ driverData.contact }}</span>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">Email</span>
+          <span class="text-sm font-medium text-gray-900">{{ driverData.email || '—' }}</span>
+        </div>
+        <div *ngIf="driverData.address" class="flex items-center justify-between py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">Address</span>
+          <span class="text-sm font-medium text-gray-900 text-right max-w-[200px]">{{ driverData.address }}</span>
+        </div>
+        <div *ngIf="driverData.aadharNumber" class="flex items-center justify-between py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">Aadhaar</span>
+          <span class="text-sm font-medium text-gray-900">{{ driverData.aadharNumber }}</span>
+        </div>
+        <div *ngIf="driverData.licenseNumber" class="flex items-center justify-between py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">License</span>
+          <span class="text-sm font-medium text-gray-900">{{ driverData.licenseNumber }}</span>
+        </div>
+      </div>
+
+      <!-- Document Images -->
+      <div *ngIf="driverData.aadharImage || driverData.licenseImage" class="mt-6 pt-4 border-t border-gray-100">
+        <h4 class="text-sm font-semibold text-gray-900 mb-3">Documents</h4>
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Aadhaar Image -->
+          <div *ngIf="driverData.aadharImage" class="space-y-1">
+            <p class="text-xs text-gray-500">Aadhaar Card</p>
+            <a [href]="'http://localhost:5000/' + driverData.aadharImage" target="_blank" 
+              class="block border border-gray-200 rounded-lg overflow-hidden hover:border-orange-400 transition-colors">
+              <img [src]="'http://localhost:5000/' + driverData.aadharImage" 
+                alt="Aadhaar" class="w-full h-20 object-cover" />
+            </a>
+          </div>
+          
+          <!-- License Image -->
+          <div *ngIf="driverData.licenseImage" class="space-y-1">
+            <p class="text-xs text-gray-500">Driving License</p>
+            <a [href]="'http://localhost:5000/' + driverData.licenseImage" target="_blank"
+              class="block border border-gray-200 rounded-lg overflow-hidden hover:border-orange-400 transition-colors">
+              <img [src]="'http://localhost:5000/' + driverData.licenseImage" 
+                alt="License" class="w-full h-20 object-cover" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && errorMessage" class="p-6 text-center">
+      <p class="text-red-500">{{ errorMessage }}</p>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 border-t border-gray-100">
+      <button (click)="onClose()"
+        class="w-full px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
+        Close
+      </button>
+    </div>
+  </div>
+</div>

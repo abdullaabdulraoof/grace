@@ -1,0 +1,433 @@
+<div class="space-y-5">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Bookings Management</h1>
+            <p class="text-gray-500 mt-1">Manage customer bookings and driver assignments</p>
+        </div>
+        <button (click)="openCreate()"
+            class="px-4 py-2 bg-orange-600 text-white rounded-xl hover:bg-orange-700 transition-colors flex items-center gap-2 shadow-sm">
+            <span>+</span> New Booking
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="border-b border-gray-200">
+        <nav class="flex gap-6 overflow-x-auto">
+            <button (click)="switchTab('pending')" [class.border-orange-500]="activeTab === 'pending'"
+                [class.text-orange-600]="activeTab === 'pending'" [class.border-transparent]="activeTab !== 'pending'"
+                [class.text-gray-500]="activeTab !== 'pending'"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors hover:text-orange-600 relative whitespace-nowrap">
+                Pending Requests
+                <span *ngIf="pendingRequests.length > 0"
+                    class="ml-2 px-2 py-0.5 text-xs bg-orange-100 text-orange-600 rounded-full">
+                    {{ pendingRequests.length }}
+                </span>
+            </button>
+            <button (click)="switchTab('all')" [class.border-orange-500]="activeTab === 'all'"
+                [class.text-orange-600]="activeTab === 'all'" [class.border-transparent]="activeTab !== 'all'"
+                [class.text-gray-500]="activeTab !== 'all'"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors hover:text-orange-600 whitespace-nowrap">
+                All Bookings
+            </button>
+            <button (click)="switchTab('daily_bookings')" [class.border-orange-500]="activeTab === 'daily_bookings'"
+                [class.text-orange-600]="activeTab === 'daily_bookings'"
+                [class.border-transparent]="activeTab !== 'daily_bookings'"
+                [class.text-gray-500]="activeTab !== 'daily_bookings'"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors hover:text-orange-600 relative whitespace-nowrap">
+                Daily Bookings
+                <span class="ml-2 px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-full">
+                    Live
+                </span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Pending Requests Tab -->
+    <div *ngIf="activeTab === 'pending'" class="space-y-4">
+        <div *ngIf="pendingRequests.length === 0" class="text-center py-12 bg-white rounded-3xl border border-gray-100">
+            <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-2xl">✓</span>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900">No Pending Requests</h3>
+            <p class="text-gray-500">All bookings have been assigned to drivers.</p>
+        </div>
+
+        <div *ngFor="let booking of pendingRequests"
+            class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
+            <div class="flex flex-col md:flex-row justify-between gap-6">
+                <div class="space-y-4 flex-1">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">
+                            Pending Assignment
+                        </span>
+                        <span class="text-sm text-gray-500">{{ booking.date | date:'dd MMM yyyy' }} • {{
+                            formatTime(booking.time) }}</span>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Customer</p>
+                            <p class="font-medium text-gray-900">{{ booking.customerName }}</p>
+                            <p class="text-sm text-gray-500">{{ booking.customerContact }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Vehicle Type</p>
+                            <p class="font-medium text-gray-900 capitalize">{{ booking.vehicleType || 'Any' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 text-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                            <span class="text-gray-600">{{ booking.pickupLocation }}</span>
+                            <a *ngIf="booking.pickupLink" [href]="booking.pickupLink" target="_blank"
+                                class="ml-1 text-[10px] text-orange-600 font-bold hover:underline">
+                                (View Map)
+                            </a>
+                        </div>
+                        <span class="text-gray-300">→</span>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                            <span class="text-gray-600">{{ booking.destinationLocation }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center">
+                    <button (click)="openAssignDriver(booking)"
+                        class="w-full md:w-auto px-6 py-3 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors font-medium shadow-lg shadow-gray-200">
+                        Assign Driver
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Bookings Tab -->
+    <div *ngIf="activeTab === 'all'" class="space-y-4">
+        <!-- Desktop Table -->
+        <div class="bg-white rounded-3xl border border-gray-100 overflow-hidden hidden md:block">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-100 bg-gray-50/50">
+                            <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</th>
+                            <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Route</th>
+                            <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Driver</th>
+                            <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr *ngFor="let booking of bookings" class="hover:bg-gray-50/50 transition-colors">
+                            <td class="p-4 text-sm text-gray-600 whitespace-nowrap">
+                                {{ booking.date | date:'MMM d, y • h:mm a' }}
+                            </td>
+                            <td class="p-4">
+                                <p class="text-sm font-medium text-gray-900">{{ booking.customerName }}</p>
+                                <p class="text-xs text-gray-500">{{ booking.customerContact }}</p>
+                            </td>
+                            <td class="p-4">
+                                <div class="text-sm text-gray-600 max-w-[200px] truncate"
+                                    title="{{ booking.pickupLocation }}">
+                                    <span class="text-green-600">●</span> {{ booking.pickupLocation }}
+                                    <a *ngIf="booking.pickupLink" [href]="booking.pickupLink" target="_blank"
+                                        class="ml-1 text-[10px] text-orange-600 font-bold hover:underline">
+                                        (Map)
+                                    </a>
+                                </div>
+                                <div class="text-sm text-gray-600 max-w-[200px] truncate mt-1"
+                                    title="{{ booking.destinationLocation }}">
+                                    <span class="text-red-600">●</span> {{ booking.destinationLocation }}
+                                </div>
+                            </td>
+                            <td class="p-4">
+                                <div *ngIf="booking.driver">
+                                    <p class="text-sm font-medium text-gray-900">{{ booking.driver.name }}</p>
+                                    <p class="text-xs text-gray-500">{{ booking.driver.contact }}</p>
+                                </div>
+                                <span *ngIf="!booking.driver" class="text-xs text-gray-400 italic">Unassigned</span>
+                            </td>
+                            <td class="p-4">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border" [ngClass]="{
+                                    'bg-yellow-50 text-yellow-700 border-yellow-200': booking.status === 'Pending',
+                                    'bg-blue-50 text-blue-700 border-blue-200': booking.status === 'Started',
+                                    'bg-green-50 text-green-700 border-green-200': booking.status === 'Completed',
+                                    'bg-red-50 text-red-700 border-red-200': booking.status === 'Canceled'
+                                }">
+                                    {{ booking.status }}
+                                </span>
+                            </td>
+                            <td class="p-4 text-right space-x-2">
+                                <button (click)="openView(booking)"
+                                    class="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                                    title="View Details">
+                                    👁
+                                </button>
+                                <button (click)="openEdit(booking)"
+                                    class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                    title="Edit">
+                                    ✎
+                                </button>
+                                <button (click)="deleteBooking(booking._id)"
+                                    class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                    title="Delete">
+                                    🗑
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Mobile View -->
+        <div class="md:hidden space-y-4">
+            <div *ngIf="bookings.length === 0" class="text-center py-10 text-gray-500">
+                No bookings found
+            </div>
+            <div *ngFor="let booking of bookings" class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <span class="text-xs text-gray-500 block mb-1 uppercase font-bold text-nowrap">{{ booking.date |
+                            date:'dd MMM' }} • {{
+                            formatTime(booking.time) }}</span>
+                        <h3 class="font-bold text-gray-900 text-base">{{ booking.customerName }}</h3>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border" [ngClass]="{
+                        'bg-yellow-50 text-yellow-700 border-yellow-200': booking.status === 'Pending',
+                        'bg-blue-50 text-blue-700 border-blue-200': booking.status === 'Started',
+                        'bg-green-50 text-green-700 border-green-200': booking.status === 'Completed',
+                        'bg-red-50 text-red-700 border-red-200': booking.status === 'Canceled'
+                    }">
+                        {{ booking.status }}
+                    </span>
+                </div>
+
+                <div class="space-y-2 mb-4">
+                    <div class="text-xs text-gray-600 truncate">
+                        <span class="text-green-500">●</span> {{ booking.pickupLocation }}
+                        <a *ngIf="booking.pickupLink" [href]="booking.pickupLink" target="_blank"
+                            class="ml-1 text-[10px] text-orange-600 font-bold hover:underline">
+                            (Map)
+                        </a>
+                    </div>
+                    <div class="text-xs text-gray-600 truncate"><span class="text-red-500">●</span> {{
+                        booking.destinationLocation }}</div>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-gray-50">
+                    <div class="flex items-center gap-2">
+                        <button (click)="openView(booking)" class="p-2 bg-gray-50 rounded-lg text-gray-500">👁</button>
+                        <button (click)="openEdit(booking)" class="p-2 bg-blue-50 rounded-lg text-blue-600">✎</button>
+                    </div>
+                    <button (click)="deleteBooking(booking._id)"
+                        class="p-2 bg-red-50 rounded-lg text-red-600">🗑</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Bookings (Driver Summary) -->
+    <div *ngIf="activeTab === 'daily_bookings'" class="space-y-6 animate-fade-in">
+        <!-- Date Selector Header -->
+        <div
+            class="bg-white p-4 md:p-6 rounded-3xl border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-black text-gray-900">Performance Summary</h2>
+                <p class="text-sm text-gray-500">View earnings and trip logs for a specific date</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 bg-gray-50 p-2 rounded-2xl border border-gray-100">
+                <span class="text-xs font-bold text-gray-400 uppercase ml-2">Select Date:</span>
+                <input type="date" [(ngModel)]="selectedDate" (change)="onDateChange()"
+                    class="bg-white border-0 rounded-xl px-4 py-2 text-sm font-bold text-gray-900 shadow-sm focus:ring-2 focus:ring-orange-500 outline-none cursor-pointer">
+
+                <button (click)="sendDailySummaryToWhatsApp()"
+                    class="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm">
+                    <span>📲</span> Send to WhatsApp
+                </button>
+            </div>
+        </div>
+
+        <!-- Global Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group">
+                <div
+                    class="absolute right-0 top-0 w-24 h-24 bg-gray-50 rounded-full -mr-12 -mt-12 transition-transform group-hover:scale-110">
+                </div>
+                <p class="text-sm font-medium text-gray-500 mb-1 relative z-10">Total Revenue ({{ selectedDate |
+                    date:'dd MMM' }})</p>
+                <h3 class="text-3xl font-black text-gray-900 relative z-10">₹{{ getDailyTotal() }}</h3>
+                <p class="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1 relative z-10"
+                    *ngIf="selectedDate === (today | date:'yyyy-MM-dd')">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Update
+                </p>
+            </div>
+            <div
+                class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm border-l-4 border-l-emerald-500 relative overflow-hidden group">
+                <div
+                    class="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-full -mr-12 -mt-12 transition-transform group-hover:scale-110">
+                </div>
+                <p class="text-sm font-medium text-emerald-600 mb-1 relative z-10">UPI Collections ({{ selectedDate |
+                    date:'dd MMM' }})</p>
+                <h3 class="text-3xl font-black text-emerald-700 relative z-10">₹{{ getDailyModeTotal('UPI') }}</h3>
+                <p class="text-xs text-gray-400 mt-2 relative z-10">Digital Payments Received</p>
+            </div>
+            <div
+                class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm border-l-4 border-l-orange-500 relative overflow-hidden group">
+                <div
+                    class="absolute right-0 top-0 w-24 h-24 bg-orange-50 rounded-full -mr-12 -mt-12 transition-transform group-hover:scale-110">
+                </div>
+                <p class="text-sm font-medium text-orange-600 mb-1 relative z-10">Cash Collections ({{ selectedDate |
+                    date:'dd MMM' }})</p>
+                <h3 class="text-3xl font-black text-orange-700 relative z-10">₹{{ getDailyModeTotal('Cash') }}</h3>
+                <p class="text-xs text-gray-400 mt-2 relative z-10">Physical Cash Collected</p>
+            </div>
+        </div>
+
+        <!-- Driver List Summary -->
+        <div class="grid grid-cols-1 gap-6">
+            <div *ngFor="let summary of driverDailySummaries"
+                class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden transition-all hover:shadow-md">
+
+                <!-- Driver Header -->
+                <div
+                    class="p-6 bg-gray-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center text-gray-400 font-black text-xl shadow-sm">
+                            {{ summary.name.slice(0, 2).toUpperCase() }}
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-black text-gray-900">{{ summary.name }}</h3>
+                            <p class="text-sm text-gray-500 flex items-center gap-2">
+                                📞 {{ summary.contact }}
+                                <span *ngIf="summary.vehicle" class="text-gray-300">|</span>
+                                <span *ngIf="summary.vehicle"
+                                    class="text-xs px-2 py-0.5 bg-white border border-gray-200 rounded-md font-bold">{{
+                                    summary.vehicle.plateNumber }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs text-gray-500 font-bold uppercase tracking-widest">Total Earned</p>
+                            <p class="text-xl font-black text-gray-900">₹{{ summary.total }}</p>
+                        </div>
+                        <div class="h-10 w-px bg-gray-200 mx-2 hidden sm:block"></div>
+                        <div class="flex flex-col items-center">
+                            <span class="text-[10px] text-gray-400 font-bold uppercase">Rides on {{ selectedDate |
+                                date:'dd MMM' }}</span>
+                            <span class="px-3 py-1 bg-gray-900 text-white rounded-full text-xs font-black">{{
+                                summary.bookings.length }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Driver's Today Trips -->
+                <div class="p-6">
+                    <div *ngIf="summary.bookings.length === 0" class="py-12 text-center text-gray-400 italic text-sm">
+                        <div
+                            class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3 text-gray-300">
+                            📭
+                        </div>
+                        No trips recorded for this driver on {{ selectedDate | date:'longDate' }}.
+                    </div>
+
+                    <div *ngIf="summary.bookings.length > 0" class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="text-gray-400 font-bold border-b border-gray-50">
+                                    <th class="pb-3 pr-4">Time</th>
+                                    <th class="pb-3 pr-4">Customer</th>
+                                    <th class="pb-3 pr-4">Route</th>
+                                    <th class="pb-3 pr-4">Status</th>
+                                    <th class="pb-3 pr-4">Amount</th>
+                                    <th class="pb-3 text-right">Payment</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <tr *ngFor="let trip of summary.bookings" class="group">
+                                    <td class="py-4 pr-4 whitespace-nowrap text-gray-500 font-medium">
+                                        {{ formatTime(trip.time) }}
+                                    </td>
+                                    <td class="py-4 pr-4">
+                                        <p class="font-bold text-gray-900">{{ trip.customerName }}</p>
+                                    </td>
+                                    <td class="py-4 pr-4 max-w-[200px] truncate">
+                                        <div class="flex items-center gap-1.5 text-gray-600">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                            {{ trip.pickupLocation }}
+                                        </div>
+                                        <div class="flex items-center gap-1.5 text-gray-600 mt-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                            {{ trip.destinationLocation }}
+                                        </div>
+                                    </td>
+                                    <td class="py-4 pr-4">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase border"
+                                            [ngClass]="{
+                                                'bg-yellow-50 text-yellow-700 border-yellow-200': trip.status === 'Pending',
+                                                'bg-blue-50 text-blue-700 border-blue-200': trip.status === 'Started',
+                                                'bg-green-50 text-green-700 border-green-200': trip.status === 'Completed',
+                                                'bg-red-50 text-red-700 border-red-200': trip.status === 'Canceled'
+                                            }">
+                                            {{ trip.status }}
+                                        </span>
+                                    </td>
+                                    <td class="py-4 pr-4 font-bold text-gray-900 text-nowrap">
+                                        {{ trip.amount ? '₹' + trip.amount : '-' }}
+                                    </td>
+                                    <td class="py-4 text-right">
+                                        <span *ngIf="trip.paymentStatus === 'Paid'"
+                                            class="px-2 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-[10px] font-black uppercase border border-emerald-100">
+                                            {{ trip.paymentMode || 'Paid' }}
+                                        </span>
+                                        <span *ngIf="trip.paymentStatus !== 'Paid'"
+                                            class="px-2 py-1 bg-orange-50 text-orange-600 rounded-lg text-[10px] font-black uppercase border border-orange-100">
+                                            Pending
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Driver Footer stats -->
+                <div *ngIf="summary.bookings.length > 0"
+                    class="px-6 py-3 bg-gray-50 flex items-center justify-end gap-6 text-[11px] font-bold text-gray-500 border-t border-gray-100">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                        Cash: ₹{{ summary.cash }}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        UPI: ₹{{ summary.upi }}
+                    </div>
+                    <div class="text-gray-900 font-black">
+                        Daily Total ({{ selectedDate | date:'dd MMM' }}): ₹{{ summary.total }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <app-create-booking *ngIf="showModal && !selectedBooking" (close)="closeModal()"></app-create-booking>
+
+    <app-update-booking *ngIf="showModal && selectedBooking" [booking]="selectedBooking" (close)="closeModal()">
+    </app-update-booking>
+
+    <app-assign-driver *ngIf="showAssignModal && selectedRequest" [booking]="selectedRequest"
+        (close)="closeAssignModal()">
+    </app-assign-driver>
+
+    <app-view-booking-details *ngIf="showViewModal && selectedViewBooking" [booking]="selectedViewBooking"
+        (close)="closeViewModal()">
+    </app-view-booking-details>
+</div>

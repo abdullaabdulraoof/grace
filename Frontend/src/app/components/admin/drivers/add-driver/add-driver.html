@@ -1,0 +1,148 @@
+<!-- Modal Background -->
+<div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" (click)="onClose()">
+  <div class="bg-white rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+      <div>
+        <h2 class="text-lg font-semibold text-gray-900">Add New Driver</h2>
+        <p class="text-sm text-gray-500">Enter driver details below</p>
+      </div>
+      <button (click)="onClose()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer">
+        <span class="text-gray-400 text-xl">×</span>
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="driverForm" (ngSubmit)="onSubmit()" class="p-6 space-y-4">
+
+      <!-- Basic Info -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Name *</label>
+          <input type="text" formControlName="name" placeholder="Driver name"
+            class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+          <p *ngIf="driverForm.get('name')?.touched && driverForm.get('name')?.invalid"
+            class="text-red-500 text-xs mt-1">Min 3 characters required</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Contact *</label>
+          <input type="text" formControlName="contact" maxlength="10" placeholder="10-digit number"
+            class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+          <p *ngIf="driverForm.get('contact')?.touched && driverForm.get('contact')?.invalid"
+            class="text-red-500 text-xs mt-1">Valid 10-digit number required</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Email *</label>
+        <input type="email" formControlName="email" placeholder="driver@email.com"
+          class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+        <p *ngIf="driverForm.get('email')?.touched && driverForm.get('email')?.invalid"
+          class="text-red-500 text-xs mt-1">Valid email required</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Password *</label>
+        <input type="password" formControlName="password" placeholder="Min 6 characters"
+          class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+        <p *ngIf="driverForm.get('password')?.touched && driverForm.get('password')?.invalid"
+          class="text-red-500 text-xs mt-1">Min 6 characters required</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Address</label>
+        <input type="text" formControlName="address" placeholder="Full address"
+          class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+      </div>
+
+      <!-- Document Numbers -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Aadhaar Number</label>
+          <input type="text" formControlName="aadharNumber" maxlength="12" placeholder="12-digit Aadhaar"
+            class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">License Number</label>
+          <input type="text" formControlName="licenseNumber" placeholder="License number"
+            class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+        </div>
+      </div>
+
+      <!-- Document Uploads Section -->
+      <div class="pt-4 border-t border-gray-100">
+        <h3 class="text-sm font-semibold text-gray-900 mb-3">Document Images</h3>
+
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Aadhaar Image Upload -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Aadhaar Card</label>
+            <div class="relative">
+              <!-- Preview -->
+              <div *ngIf="previews.aadharImage" class="relative mb-2">
+                <img [src]="previews.aadharImage" alt="Aadhaar Preview"
+                  class="w-full h-24 object-cover rounded-lg border border-gray-200" />
+                <button type="button" (click)="removeFile('aadharImage')"
+                  class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 cursor-pointer">
+                  ×
+                </button>
+              </div>
+
+              <!-- Upload Button -->
+              <label *ngIf="!previews.aadharImage"
+                class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-orange-400 hover:bg-orange-50/50 transition-colors">
+                <div class="flex flex-col items-center justify-center py-2">
+                  <span class="text-2xl text-gray-400 mb-1">📄</span>
+                  <span class="text-xs text-gray-500">Click to upload</span>
+                  <span class="text-xs text-gray-400">JPG, PNG (max 5MB)</span>
+                </div>
+                <input type="file" class="hidden" accept="image/*" (change)="onFileChange($event, 'aadharImage')" />
+              </label>
+            </div>
+          </div>
+
+          <!-- License Image Upload -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Driving License</label>
+            <div class="relative">
+              <!-- Preview -->
+              <div *ngIf="previews.licenseImage" class="relative mb-2">
+                <img [src]="previews.licenseImage" alt="License Preview"
+                  class="w-full h-24 object-cover rounded-lg border border-gray-200" />
+                <button type="button" (click)="removeFile('licenseImage')"
+                  class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 cursor-pointer">
+                  ×
+                </button>
+              </div>
+
+              <!-- Upload Button -->
+              <label *ngIf="!previews.licenseImage"
+                class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-orange-400 hover:bg-orange-50/50 transition-colors">
+                <div class="flex flex-col items-center justify-center py-2">
+                  <span class="text-2xl text-gray-400 mb-1">🪪</span>
+                  <span class="text-xs text-gray-500">Click to upload</span>
+                  <span class="text-xs text-gray-400">JPG, PNG (max 5MB)</span>
+                </div>
+                <input type="file" class="hidden" accept="image/*" (change)="onFileChange($event, 'licenseImage')" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
+        <button type="button" (click)="onClose()"
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="driverForm.invalid || isSubmitting"
+          class="px-4 py-2 text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
+          {{ isSubmitting ? 'Adding...' : 'Add Driver' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,315 @@
+<div class="space-y-6">
+
+  <!-- Mobile View -->
+  <div class="md:hidden space-y-6">
+    <!-- Hero Card -->
+    <div
+      class="bg-gradient-to-r from-orange-500 to-red-600 rounded-3xl p-6 text-white relative overflow-hidden shadow-xl">
+      <!-- Decorative Circles -->
+      <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+      <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+
+      <div class="relative z-10">
+        <h2 class="text-lg font-semibold mb-6">Your Dashboard</h2>
+
+        <div class="flex justify-between items-end mb-8">
+          <div>
+            <p class="text-sm text-orange-100 mb-1">Active Bookings</p>
+            <div class="text-3xl font-bold">{{ getStatValue('activeBookings') }}</div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-orange-100 mb-1">Total Drivers</p>
+            <div class="text-xl font-bold">{{ getStatValue('totalDrivers') }}</div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-orange-100 mb-1">Today</p>
+            <div class="text-xl font-bold">{{ stats.todayBookings }}</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Row -->
+        <div class="flex gap-3">
+          <button (click)="showBookings()"
+            class="flex-1 bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2.5 rounded-xl text-xs font-medium text-center transition-colors border border-white/30">
+            New<br>Booking
+          </button>
+          <button (click)="showDrivers()"
+            class="flex-1 bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2.5 rounded-xl text-xs font-medium text-center transition-colors border border-white/30">
+            Add<br>Driver
+          </button>
+          <button (click)="showCustomers()"
+            class="flex-1 bg-white hover:bg-orange-50 text-orange-600 py-2.5 rounded-xl text-xs font-medium text-center transition-colors shadow-lg">
+            Add<br>Customer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 gap-4">
+      <!-- Total Drivers -->
+      <div
+        class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center text-2xl">
+          🚗
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-900">{{ getStatValue('totalDrivers') }}</div>
+          <p class="text-xs text-gray-500 mt-1">Total Drivers</p>
+        </div>
+      </div>
+
+      <!-- Total Customers -->
+      <div
+        class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-green-50 text-green-500 flex items-center justify-center text-2xl">
+          👥
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-900">{{ getStatValue('totalCustomers') }}</div>
+          <p class="text-xs text-gray-500 mt-1">Total Customers</p>
+        </div>
+      </div>
+
+      <!-- Active Bookings -->
+      <div
+        class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center text-2xl">
+          📦
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-900">{{ getStatValue('activeBookings') }}</div>
+          <p class="text-xs text-gray-500 mt-1">Active Bookings</p>
+        </div>
+      </div>
+
+      <!-- Completed Rides -->
+      <div
+        class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-500 flex items-center justify-center text-2xl">
+          ✅
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-900">{{ getStatValue('completedBookings') }}</div>
+          <p class="text-xs text-gray-500 mt-1">Completed Rides</p>
+        </div>
+      </div>
+
+      <!-- Pending -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
+          <span class="text-amber-600">⏳</span>
+        </div>
+        <div>
+          <p class="text-xl font-bold text-gray-900">{{ stats.pendingBookings }}</p>
+          <p class="text-xs text-gray-500">Pending</p>
+        </div>
+      </div>
+
+      <!-- Canceled -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
+          <span class="text-red-600">✕</span>
+        </div>
+        <div>
+          <p class="text-xl font-bold text-gray-900">{{ stats.canceledBookings }}</p>
+          <p class="text-xs text-gray-500">Canceled</p>
+        </div>
+      </div>
+
+      <!-- Today -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3 col-span-2">
+        <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+          <span class="text-blue-600">📅</span>
+        </div>
+        <div>
+          <p class="text-xl font-bold text-gray-900">{{ stats.todayBookings }}</p>
+          <p class="text-xs text-gray-500">Today's Bookings</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Bookings (Mobile) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h2 class="font-semibold text-gray-900">Recent Bookings</h2>
+        <button (click)="viewAllBookings()"
+          class="text-sm text-orange-600 hover:text-orange-700 font-medium cursor-pointer">
+          View All →
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="recentBookings.length === 0" class="p-10 text-center">
+        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+          <span class="text-xl text-gray-400">📋</span>
+        </div>
+        <p class="text-gray-500 text-sm">No bookings yet</p>
+        <button (click)="showBookings()"
+          class="mt-3 text-sm text-orange-600 font-medium hover:underline cursor-pointer">
+          Create your first booking
+        </button>
+      </div>
+
+      <!-- Bookings List (Card Style) -->
+      <div *ngIf="recentBookings.length > 0" class="divide-y divide-gray-100">
+        <div *ngFor="let booking of recentBookings" class="p-4 hover:bg-gray-50 transition-colors">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <p class="font-semibold text-gray-900 text-sm">{{ booking.customerName }}</p>
+              <p class="text-xs text-gray-500 mt-0.5">{{ booking.driverName || 'No driver assigned' }}</p>
+            </div>
+            <span [class]="'inline-flex px-2 py-1 text-xs font-medium rounded-md ' + getStatusClass(booking.status)">
+              {{ booking.status }}
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-gray-500 mb-2">
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+              {{ booking.pickupLocation }}
+            </span>
+            <span>→</span>
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              {{ booking.destinationLocation }}
+            </span>
+          </div>
+          <p class="text-xs text-gray-400">{{ booking.date | date:'dd MMM yyyy' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop View -->
+  <div class="hidden md:block space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+        <p class="text-sm text-gray-500 mt-1">Overview of your business metrics</p>
+      </div>
+      <div class="flex gap-2">
+        <button (click)="showCustomers()"
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
+          Add Customer
+        </button>
+        <button (click)="showBookings()"
+          class="px-4 py-2 text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors cursor-pointer">
+          New Booking
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="flex items-center justify-center py-20">
+      <div class="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+    </div>
+
+    <div *ngIf="!loading">
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div *ngFor="let stat of statCards"
+          class="bg-white rounded-xl p-5 border border-gray-100 hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">{{ stat.title }}</p>
+              <p class="text-2xl font-bold text-gray-900 mt-1">{{ getStatValue(stat.key) }}</p>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-gray-50 flex items-center justify-center text-xl">
+              {{ stat.icon }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Stats -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-gray-100 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
+            <span class="text-amber-600">⏳</span>
+          </div>
+          <div>
+            <p class="text-xl font-bold text-gray-900">{{ stats.pendingBookings }}</p>
+            <p class="text-xs text-gray-500">Pending</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-100 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
+            <span class="text-red-600">✕</span>
+          </div>
+          <div>
+            <p class="text-xl font-bold text-gray-900">{{ stats.canceledBookings }}</p>
+            <p class="text-xs text-gray-500">Canceled</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-100 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+            <span class="text-blue-600">📅</span>
+          </div>
+          <div>
+            <p class="text-xl font-bold text-gray-900">{{ stats.todayBookings }}</p>
+            <p class="text-xs text-gray-500">Today</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Bookings -->
+      <div class="bg-white rounded-xl border border-gray-100">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h2 class="font-semibold text-gray-900">Recent Bookings</h2>
+          <button (click)="viewAllBookings()"
+            class="text-sm text-orange-600 hover:text-orange-700 font-medium cursor-pointer">
+            View All →
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="recentBookings.length === 0" class="p-10 text-center">
+          <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <span class="text-xl text-gray-400">📋</span>
+          </div>
+          <p class="text-gray-500 text-sm">No bookings yet</p>
+          <button (click)="showBookings()"
+            class="mt-3 text-sm text-orange-600 font-medium hover:underline cursor-pointer">
+            Create your first booking
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div *ngIf="recentBookings.length > 0" class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50">
+                <th class="px-5 py-3">Customer</th>
+                <th class="px-5 py-3 hidden sm:table-cell">Driver</th>
+                <th class="px-5 py-3 hidden md:table-cell">Route</th>
+                <th class="px-5 py-3">Date</th>
+                <th class="px-5 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr *ngFor="let booking of recentBookings" class="hover:bg-gray-50 transition-colors">
+                <td class="px-5 py-4">
+                  <p class="font-medium text-gray-900 text-sm">{{ booking.customerName }}</p>
+                </td>
+                <td class="px-5 py-4 hidden sm:table-cell text-sm text-gray-600">{{ booking.driverName }}</td>
+                <td class="px-5 py-4 hidden md:table-cell">
+                  <p class="text-xs text-gray-500 truncate max-w-[200px]">
+                    {{ booking.pickupLocation }} → {{ booking.destinationLocation }}
+                  </p>
+                </td>
+                <td class="px-5 py-4 text-sm text-gray-500">{{ booking.date | date:'dd MMM' }}</td>
+                <td class="px-5 py-4">
+                  <span
+                    [class]="'inline-flex px-2 py-1 text-xs font-medium rounded-md ' + getStatusClass(booking.status)">
+                    {{ booking.status }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

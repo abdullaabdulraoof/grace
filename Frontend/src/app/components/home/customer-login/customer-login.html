@@ -1,0 +1,130 @@
+<div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in-up"
+  (click)="onClose()">
+
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl animate-fade-in-up overflow-hidden"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-orange-500 to-red-600 text-white p-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold">Customer Login</h2>
+            <p class="text-orange-100 text-sm">Access your booking history</p>
+          </div>
+        </div>
+        <button (click)="onClose()"
+          class="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 transition-all duration-300 flex items-center justify-center cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="p-6 space-y-6">
+
+      <!-- Phone Number Input -->
+      <div class="space-y-3">
+        <label class="block text-gray-700 font-medium text-sm">Mobile Number</label>
+
+        <div class="flex gap-3">
+          <div class="flex-1 relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">+91</span>
+            <input type="text" [value]="phoneNumber" (input)="onPhoneInput($event)" maxlength="10"
+              placeholder="Enter your mobile number" [disabled]="otpVerified"
+              class="w-full pl-14 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all duration-300 placeholder-gray-400 disabled:bg-gray-100 disabled:text-gray-500 text-lg" />
+          </div>
+        </div>
+
+        <!-- Send OTP Button -->
+        <button *ngIf="!otpSent && !otpVerified" (click)="sendOtp()"
+          [disabled]="otpLoading || phoneNumber.length !== 10"
+          class="w-full py-4 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-300">
+          <span *ngIf="otpLoading" class="flex items-center justify-center gap-2">
+            <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+              </path>
+            </svg>
+            Sending OTP...
+          </span>
+          <span *ngIf="!otpLoading">Send OTP</span>
+        </button>
+      </div>
+
+      <!-- OTP Input Section -->
+      <div *ngIf="otpSent && !otpVerified"
+        class="bg-orange-50 border border-orange-200 rounded-xl p-5 space-y-4 animate-fade-in-up">
+        <p class="text-sm text-gray-600 text-center">Enter the 6-digit OTP sent to your phone</p>
+
+        <input type="text" [value]="otpInput" (input)="onOtpInput($event)" maxlength="6" placeholder="• • • • • •"
+          class="w-full px-4 py-4 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-center text-2xl tracking-[0.5em] font-mono" />
+
+        <button (click)="verifyOtp()" [disabled]="otpLoading || otpInput.length !== 6"
+          class="w-full py-4 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-300">
+          <span *ngIf="otpLoading">Verifying...</span>
+          <span *ngIf="!otpLoading">Verify & Login</span>
+        </button>
+
+        <!-- Resend OTP -->
+        <div class="flex items-center justify-center text-sm">
+          <span class="text-gray-500">Didn't receive OTP?</span>
+          <button (click)="resendOtp()" [disabled]="resendTimer > 0"
+            class="ml-2 text-orange-600 hover:text-orange-700 font-medium disabled:text-gray-400 disabled:cursor-not-allowed">
+            <span *ngIf="resendTimer > 0">Resend in {{ resendTimer }}s</span>
+            <span *ngIf="resendTimer === 0">Resend OTP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Verified State -->
+      <div *ngIf="otpVerified" class="text-center py-6 animate-fade-in-up">
+        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+            stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </div>
+        <p class="text-green-600 font-semibold text-lg">Login Successful!</p>
+        <p class="text-gray-500 text-sm mt-1">Redirecting to your dashboard...</p>
+      </div>
+
+      <!-- Error/Success Messages -->
+      <p *ngIf="otpError" class="text-red-500 text-sm text-center flex items-center justify-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" x2="12" y1="8" y2="12" />
+          <line x1="12" x2="12.01" y1="16" y2="16" />
+        </svg>
+        {{ otpError }}
+      </p>
+      <p *ngIf="otpSuccess && !otpError && !otpVerified" class="text-green-600 text-sm text-center">
+        {{ otpSuccess }}
+      </p>
+
+      <!-- New Customer Link -->
+      <div *ngIf="!otpSent" class="text-center pt-4 border-t border-gray-100">
+        <p class="text-gray-500 text-sm">New customer?</p>
+        <button (click)="onBookRide()" class="text-orange-600 hover:text-orange-700 font-medium">
+          Book your first ride →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

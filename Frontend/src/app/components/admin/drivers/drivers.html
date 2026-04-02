@@ -1,0 +1,188 @@
+<div class="space-y-5">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Drivers</h1>
+      <p class="text-sm text-gray-500 mt-1">Manage your driver fleet</p>
+    </div>
+    <button (click)="ShowAddModel = true"
+      class="px-4 py-2 text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors cursor-pointer flex items-center gap-2">
+      <span>+</span> Add Driver
+    </button>
+  </div>
+
+  <!-- Mobile Tabs (Visible only on mobile) -->
+  <div class="flex gap-2 text-sm overflow-x-auto pb-2 md:hidden">
+    <button (click)="setFilter('All')"
+      [class]="currentFilter === 'All' ? 'bg-orange-500 text-white shadow-md shadow-orange-200' : 'bg-white text-gray-600 border border-gray-200'"
+      class="px-5 py-2.5 rounded-full font-medium whitespace-nowrap transition-all active:scale-95">
+      All
+    </button>
+    <button (click)="setFilter('Available')"
+      [class]="currentFilter === 'Available' ? 'bg-green-500 text-white shadow-md shadow-green-200' : 'bg-white text-gray-600 border border-gray-200'"
+      class="px-5 py-2.5 rounded-full font-medium whitespace-nowrap transition-all active:scale-95">
+      Available
+    </button>
+    <button (click)="setFilter('On Trip')"
+      [class]="currentFilter === 'On Trip' ? 'bg-orange-500 text-white shadow-md shadow-orange-200' : 'bg-white text-gray-600 border border-gray-200'"
+      class="px-5 py-2.5 rounded-full font-medium whitespace-nowrap transition-all active:scale-95">
+      On Trip
+    </button>
+  </div>
+
+  <!-- Filters (Hidden on Mobile) -->
+  <div class="bg-white rounded-xl border border-gray-100 p-4 hidden md:block">
+    <form [formGroup]="searchForm" class="flex flex-col sm:flex-row gap-3">
+      <div class="flex-1">
+        <input type="text" formControlName="searchTerm" placeholder="Search by name, contact, or address..."
+          class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+      </div>
+      <select formControlName="category"
+        class="px-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all cursor-pointer bg-white min-w-[140px]">
+        <option value="">All Status</option>
+        <option value="Available">Available</option>
+        <option value="On Trip">On Trip</option>
+      </select>
+    </form>
+  </div>
+
+  <!-- Table (Hidden on Mobile) -->
+  <div class="bg-white rounded-xl border border-gray-100 overflow-hidden hidden md:block">
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50">
+            <th class="px-5 py-3">Driver</th>
+            <th class="px-5 py-3">Contact</th>
+            <th class="px-5 py-3 hidden md:table-cell">Aadhaar</th>
+            <th class="px-5 py-3 hidden lg:table-cell">License</th>
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <tr *ngFor="let driver of paginatedDrivers" class="hover:bg-gray-50 transition-colors">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center">
+                  <span class="text-orange-600 font-medium text-sm">{{ driver.name?.charAt(0) }}</span>
+                </div>
+                <p class="font-medium text-gray-900 text-sm">{{ driver.name }}</p>
+              </div>
+            </td>
+            <td class="px-5 py-4 text-sm text-gray-600">{{ driver.contact }}</td>
+            <td class="px-5 py-4 text-sm text-gray-500 hidden md:table-cell">{{ driver.aadharNumber || '—' }}</td>
+            <td class="px-5 py-4 text-sm text-gray-500 hidden lg:table-cell">{{ driver.licenseNumber || '—' }}</td>
+            <td class="px-5 py-4">
+              <span [ngClass]="{
+                'bg-green-50 text-green-700': driver.status === 'Available',
+                'bg-orange-50 text-orange-700': driver.status === 'On Trip'
+              }" class="inline-flex px-2 py-1 text-xs font-medium rounded-md">
+                {{ driver.status }}
+              </span>
+            </td>
+            <td class="px-5 py-4">
+              <div class="flex justify-end gap-1">
+                <button (click)="viewDriver(driver._id)"
+                  class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                  title="View">
+                  👁
+                </button>
+                <button (click)="editDriver(driver)"
+                  class="p-2 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
+                  title="Edit">
+                  ✏️
+                </button>
+                <button (click)="deleteDriver(driver._id)"
+                  class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                  title="Delete">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="paginatedDrivers.length === 0">
+            <td colspan="6" class="px-5 py-10 text-center text-gray-500 text-sm">No drivers found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile Card View (Hidden on Tablet/Desktop) -->
+  <div class="md:hidden space-y-4">
+    <!-- Empty State -->
+    <div *ngIf="paginatedDrivers.length === 0" class="text-center py-10 text-gray-500">
+      No drivers found
+    </div>
+
+    <div *ngFor="let driver of paginatedDrivers" class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+      <!-- Header with Status -->
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h3 class="font-bold text-gray-900 text-lg">{{ driver.name }}</h3>
+          <p class="text-sm text-gray-500 font-medium">Contact: {{ driver.contact }}</p>
+        </div>
+        <span [ngClass]="{
+            'bg-green-100 text-green-700': driver.status === 'Available',
+            'bg-orange-100 text-orange-700': driver.status === 'On Trip'
+          }" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wide">
+          {{ driver.status }}
+        </span>
+      </div>
+
+      <!-- Details Grid -->
+      <div class="grid grid-cols-2 gap-y-3 gap-x-4 mb-5 text-sm">
+        <div>
+          <p class="text-xs text-gray-400 uppercase tracking-wider mb-0.5">License</p>
+          <p class="font-medium text-gray-700">{{ driver.licenseNumber || '—' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400 uppercase tracking-wider mb-0.5">Aadhaar</p>
+          <p class="font-medium text-gray-700">{{ driver.aadharNumber || '—' }}</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+        <button (click)="viewDriver(driver._id)"
+          class="flex-1 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors shadow-sm">
+          Details
+        </button>
+        <button (click)="editDriver(driver)"
+          class="flex-1 py-2 bg-orange-500 text-white rounded-lg text-sm font-semibold hover:bg-orange-600 transition-colors shadow-sm shadow-orange-200">
+          Edit
+        </button>
+        <button (click)="deleteDriver(driver._id)"
+          class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="totalPages > 1" class="px-5 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50">
+    <p class="text-sm text-gray-500">Page {{ currentPage }} of {{ totalPages }}</p>
+    <div class="flex gap-1">
+      <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1"
+        class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
+        Previous
+      </button>
+      <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages"
+        class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
+        Next
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<app-add-driver *ngIf="ShowAddModel" (close)="ShowAddModel = false" (save)="onDriverSaved($event)"></app-add-driver>
+<app-update-driver *ngIf="ShowUpadateModel" [driverData]="selectedDrivers" (close)="ShowUpadateModel = false"
+  (update)="updateDriver($event)"></app-update-driver>
+<app-view-driver *ngIf="ShowViewModel" [driverId]="selectedDriverId!" (close)="closeModal()"></app-view-driver>

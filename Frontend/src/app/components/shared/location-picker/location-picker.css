@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+#map {
+  background: #f8fafc;
+  z-index: 10;
+}
+
+/* Ensure Leaflet controls are styled correctly */
+::ng-deep .leaflet-control-zoom {
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  margin-right: 16px !important;
+  margin-top: 160px !important;
+  /* Push down to avoid search card */
+}
+
+::ng-deep .leaflet-top.leaflet-right {
+  top: 50% !important;
+  transform: translateY(-50%);
+}
+
+::ng-deep .leaflet-control-attribution {
+  font-size: 8px !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(4px);
+  border-radius: 4px 0 0 0;
+}
+
+::ng-deep .leaflet-marker-icon {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+}
